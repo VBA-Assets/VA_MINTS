@@ -55,7 +55,19 @@ class RibbonGroup(ttk.Frame):
         self._next_column()
         b.grid(row=0, column=self._column, rowspan=ROWS, sticky="ns", padx=1, pady=0)
         self._column += 1
+        self._even_rows()
         return b
+
+    def _even_rows(self):
+        """大きいボタンのある組は、行の高さを小さいボタンの高さにそろえ、大きいボタンを小さいボタン3つ分の高さにする。
+        大きいボタンは3行に伸ばして置くので、小さいボタンの少ない組では低くなり、アイコンと字が上下の中央に置かれる
+        ため、組ごとに上下の位置がずれる（VA Document で、［開く］［保存］が［見出し］より上に出ていた。2026-12-07
+        班長指摘。シリーズのほかのツールも同じ日に直した）。高さは、小さいボタンを1つ作って測る。"""
+        probe = ttk.Button(self.body, text="字", style="Ribbon.TButton", **self._images("字", "save", False))
+        height = probe.winfo_reqheight()
+        probe.destroy()
+        for row in range(ROWS):
+            self.body.rowconfigure(row, minsize=height)
 
     def small(self, text, command, icon=None, tip=None, **kw):
         """小さいボタン（アイコンの右に字）。今の列に縦に積み、ROWS 個で次の列へ。tip：説明書き。"""

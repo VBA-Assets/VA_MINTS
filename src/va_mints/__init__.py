@@ -1,8 +1,8 @@
 """VA mints：mints（民事裁判書類電子提出システム）「記録」に出すファイルを確かめ、提出用の PDF を準備するツール。"""
 
-# 版はここの1か所に持つ（標準 02「版」）。9 の次は A（"2.A.0"）。表示は VERSION_LABEL（Ver311）を使う。
+# 版はここの1か所に持つ（標準 02「版」）。9 の次は A（"2.A.0"）。表示は VERSION_LABEL（Ver312）を使う。
 # spec・build_release.py・診断情報・「について」は、ここから読む。マニュアルのフロントマターの version も合わせる。
-__version__ = "3.1.1"
+__version__ = "3.1.2"
 VERSION_LABEL = "Ver" + __version__.replace(".", "")
 
 APP_NAME = "VA mints"                        # ツールの名前（題名・メッセージ・「について」はここから作る）
