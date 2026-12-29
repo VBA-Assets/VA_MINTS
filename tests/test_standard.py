@@ -24,7 +24,7 @@ def test_menu_labels(app):
     assert file_labels == ["ファイルを読み込み", "ファイルを更新", "元のファイルに戻す", "オプション…"]
     every = file_labels + labels(app._menus["編集"]) + labels(app._menus["ヘルプ"])
     assert all("..." not in s for s in every) and "終了" not in every
-    assert labels(app._menus["ヘルプ"]) == ["診断情報をコピー", f"{APP_NAME} について"]
+    assert labels(app._menus["ヘルプ"]) == ["操作マニュアルを開く", "診断情報をコピー", f"{APP_NAME} について"]
 
 
 def test_about_text(app):

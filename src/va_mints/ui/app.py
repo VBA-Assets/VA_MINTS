@@ -40,7 +40,7 @@ from tkinter import filedialog, messagebox, ttk
 
 from PIL import ImageOps, ImageTk
 
-from va_mints import ABOUT_LINE, APP_NAME, APP_USER_MODEL_ID, FILE_STEM, VERSION_LABEL, diagnostics, errors
+from va_mints import ABOUT_LINE, APP_NAME, APP_USER_MODEL_ID, FILE_STEM, VERSION_LABEL, diagnostics, errors, manual
 from va_mints.config import Config, EvidenceStampConfig, load_config
 from va_mints.models import Classification, FileRecord, ScanResult
 from va_mints.processors.compress import compressed_size
@@ -420,6 +420,9 @@ class MainWindow(DescriptionFormMixin, DescriptionSyncMixin, tk.Tk):
         e.configure(postcommand=lambda: self._sync_page_menu(e))
         bar.add_cascade(label="編集", menu=e)
         h = tk.Menu(bar, tearoff=False)
+        # 先頭は、使い方を調べる［操作マニュアルを開く］（2026-12-29 班長指示。manual.py）
+        h.add_command(label="操作マニュアルを開く", command=self._open_manual)
+        h.add_separator()
         h.add_command(label="診断情報をコピー", command=self._copy_diagnostics)
         h.add_separator()
         h.add_command(label=f"{APP_NAME} について", command=self._show_about)
@@ -430,6 +433,19 @@ class MainWindow(DescriptionFormMixin, DescriptionSyncMixin, tk.Tk):
     def about_text(self) -> str:
         """「について」の5行（標準 01「について」）。"""
         return f"{APP_NAME}  {VERSION_LABEL}\n{ABOUT_LINE}\n\nVBAアセット（vba-assets.net）\nMIT License"
+
+    def _open_manual(self) -> None:
+        """今の版の操作マニュアル（PDF）を、PDF に関連付けたソフトで開く（manual.py。2026-12-29 班長指示）。"""
+        path = manual.find()
+        if path is None:
+            messagebox.showwarning(APP_NAME, manual.missing_message(), parent=self)
+            return
+        try:
+            manual.open_file(path)
+        except OSError as e:
+            self._errors.record(e, "操作マニュアルを開く")
+            messagebox.showerror(APP_NAME, "操作マニュアルを開けませんでした。\n\nPDF を開くソフト（Microsoft Edge、Adobe "
+                                 "Acrobat Reader など）が、このパソコンで使えるかを確かめてください。", parent=self)
 
     def _show_about(self) -> None:
         messagebox.showinfo(APP_NAME, self.about_text(), parent=self)
@@ -2640,6 +2656,7 @@ class MainWindow(DescriptionFormMixin, DescriptionSyncMixin, tk.Tk):
 
         dialog.protocol("WM_DELETE_WINDOW", lambda: _close(False))
         dialog.bind("<Return>", lambda _e: _close(False))
+        dialog.bind("<Escape>", lambda _e: _close(False))
         ok_button.focus_set()
         _grab_when_viewable(dialog)
         self.wait_window(dialog)
